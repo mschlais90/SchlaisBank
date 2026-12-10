@@ -1,7 +1,7 @@
 import { Pool } from "pg";
 
-// Serverless functions get recycled constantly, so cache the pool on globalThis
-// to avoid opening a new connection on every hot reload / warm invocation.
+// Cache the pool on globalThis so warm serverless invocations (and dev hot
+// reloads) reuse it instead of opening a new connection each time.
 const globalForPg = globalThis as unknown as { bankPool?: Pool };
 
 export const pool =
@@ -13,7 +13,7 @@ export const pool =
     idleTimeoutMillis: 10_000,
   });
 
-if (process.env.NODE_ENV !== "production") globalForPg.bankPool = pool;
+globalForPg.bankPool = pool;
 
 export async function query<T extends object = Record<string, unknown>>(
   text: string,
